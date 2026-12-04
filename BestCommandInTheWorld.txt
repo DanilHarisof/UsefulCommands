@@ -1,0 +1,6 @@
+Get-ChildItem -Recurse -Include *.cs,*.csproj |
+  Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
+  ForEach-Object {
+    "`n===== $($_.FullName) ====="
+    Get-Content $_.FullName -Raw
+  } | Set-Content -Encoding UTF8 dump.txt
