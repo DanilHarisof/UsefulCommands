@@ -1,0 +1,55 @@
+1. Необходимые пакеты (версии 8.х.х или 10.х.х): Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.EntityFrameworkCore.Design
+2. Установка инструмента dotnet tool install --global dotnet-ef --version <НОМЕР_ВЕРСИИ, обязательно 8.0.4> 
+3. Создать необходимые классы-сущности. Выглядят примерно так: 
+
+ using System.ComponentModel.DataAnnotations;
+ using System.ComponentModel.DataAnnotations.Schema;
+
+ namespace MyProject.Models;
+
+ public class Order
+ {
+     [Key]
+     public int Id { get; set; }
+
+     [Required] 
+     [MaxLength(100)]
+     public string Name { get; set; } = string.Empty;
+
+     [Required]
+     public string Code { get; set; } = string.Empty;
+
+     [ForeignKey("User")]
+     public int UserId { get; set; }
+    
+     // Навигационное свойство для связи с User
+     public User User { get; set; } = null!;
+ }
+
+4. Класс подключения:
+ 
+ using Microsoft.EntityFrameworkCore;
+ using MyProject.Models;
+
+ namespace MyProject.Data;
+
+ public class AppDbContext : DbContext
+ {
+     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { } //никогда не добавлял, моно и без этого
+     public AppDbContext() { } //никогда не добавлял, моно и без этого
+
+     // Регистрация таблиц
+     public DbSet<Order> Users { get; set; }
+
+     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+     {
+         optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=БД;Username=postgres;Password=пароль");
+     }
+ }
+
+5. Команда миграции (создаст папку Migrations). В решении не должно быть ошибок.
+ 
+ //почти всегда в команду ниже приходится добавлять --startup-project <название проекта>, а если проектов несколько, то ещё один флаг --project <название проекта, который не запускается явно (библеотека классов и пр)>
+ dotnet ef migrations add FirstMigration 
+ dotnet ef database update 
+
