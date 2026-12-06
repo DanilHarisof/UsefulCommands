@@ -1,0 +1,13 @@
+1. Необходимые пакеты (версии 8.х.х или 10.х.х): Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.EntityFrameworkCore.Design, Microsoft.EntityFrameworkCore.Tools
+2. Установка инструмента dotnet tool install --global dotnet-ef --version <НОМЕР_ВЕРСИИ, обязательно 8.0.4> 
+3. Команда генерации моделей и контекста (срабатывает только если в решении нет ошибок!)
+	Scaffold-DbContext "Host=localhost;Port=5432;Database=имя_бд;Username=postgres;Password=ваш_пароль" Npgsql.EntityFrameworkCore.PostgreSQL -OutputDir Models
+
+4. Создать класс "подключения" (например, DbConection), через который в дальнешем будет происходить обращение к БД, и куда нужно прописать примерно следущее
+ namespace <Пространство имён (желательно создать в Models)>
+ {
+   internal class DbConection
+   {
+      public static <Название данного класса> <Название автосгенерированного класса, содержащего Context> { get; private set; } = new Test320Context();
+    }
+ }
